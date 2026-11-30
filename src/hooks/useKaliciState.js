@@ -7,9 +7,24 @@ export function useKaliciState(anahtar, baslangic) {
   //   a) Tembel başlangıç: useState(() => { ... }) içinde
   //        localStorage.getItem(anahtar) null değilse JSON.parse ile döndürün, null ise baslangic.
   //        try/catch ile sarın: bozuk kayıtta baslangic dönsün.
+  const [deger, setDeger] = useState(() => {
+    try {
+      const kayitli = localStorage.getItem(anahtar)
+      return kayitli !== null ? JSON.parse(kayitli) : baslangic
+    } catch {
+      return baslangic
+    }
+  })
+  
   //   b) useEffect: deger değiştikçe localStorage.setItem(anahtar, JSON.stringify(deger))
   //      Bağımlılıklar: [anahtar, deger]
-  const [deger, setDeger] = useState(baslangic)
-  useEffect(() => {}, [])
+  useEffect(() => {
+
+    try {
+      localStorage.setItem(anahtar, JSON.stringify(deger))
+    } catch {
+      // Depolama hatası olursa sessizce geç
+    }
+  }, [anahtar, deger])
   return [deger, setDeger]
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+//import { useState } from 'react'
 import TodoOge from './bilesenler/TodoOge.jsx'
 import { ORNEK_TODOLAR } from './ornek-veri.js'
 import { yeniKimlik } from './kimlik.js'
@@ -6,12 +6,14 @@ import EklemeFormu from './bilesenler/EklemeFormu.jsx'
 // DENEY 3 · ADIM 2: import EklemeFormu from './bilesenler/EklemeFormu.jsx'
 // DENEY 4 · ADIM 1: import FiltreCubugu, { filtrele } from './bilesenler/FiltreCubugu.jsx'
 import FiltreCubugu, { filtrele } from './bilesenler/FiltreCubugu.jsx'
-// DENEY 5 · ADIM 2: import { useKaliciState } from './hooks/useKaliciState.js'
+// DENEY 5 · ADIM 2: 
+import { useKaliciState } from './hooks/useKaliciState.js'
 // DENEY 5 · ADIM 3: useEffect'i de react'ten import edin
+import { useState, useEffect } from 'react'
 
 export default function App() {
   // DENEY 3 · ADIM 1: aşağıdaki satırı state'e çevirin:
-     const [todolar, setTodolar] = useState(ORNEK_TODOLAR)
+  const [todolar, setTodolar] = useKaliciState('wt-lab3-todolar',ORNEK_TODOLAR)
   // DENEY 5 · ADIM 2: useState'i useKaliciState('wt-lab3-todolar', ORNEK_TODOLAR) ile değiştirin
   //const todolar = ORNEK_TODOLAR
 
@@ -30,6 +32,10 @@ export default function App() {
 
   // DENEY 5 · ADIM 3: sekme başlığı effect'i
   //   kalan > 0 ise "(2) Yapılacaklar", değilse "Yapılacaklar"
+  useEffect(() => {
+    document.title = kalan > 0 ? `(${kalan}) Yapılacaklar` : 'Yapılacaklar'
+  }, [kalan])
+
 
   // DENEY 3 · ADIM 2: ekle(metin) → listenin SONUNA { id: yeniKimlik(), metin, tamamlandi: false }
   function ekle(metin) {
