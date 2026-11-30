@@ -60,7 +60,18 @@ export default function App() {
   function temizle() {
   setTodolar((liste) => liste.filter((t) => !t.tamamlandi))
   }
-
+  function guncelle(id, YeniMetin) {
+    const temizMetin = YeniMetin.trim()
+    if (!temizMetin) {
+      setTodolar((liste) => liste.filter((t) => t.id !== id))
+      return
+    }
+    setTodolar((liste) =>
+      liste.map((t) =>
+        t.id === id ? { ...t, metin: temizMetin } : t
+      )
+    )
+  }
 
   let icerik
   if (todolar.length === 0) {
@@ -73,7 +84,7 @@ export default function App() {
         {/* DENEY 2 · ADIM 4: konsoldaki uyarıyı okuyun, sonra TodoOge'ye key={todo.id} verin */}
         {/* DENEY 3: onDegistir={degistir} onSil={sil} prop'larını ekleyin */}
         {gorunen.map((todo) => (
-          <TodoOge key={todo.id} todo={todo} onDegistir={degistir} onSil={sil}/>
+          <TodoOge key={todo.id} todo={todo} onDegistir={degistir} onSil={sil} onGuncelle={guncelle}/>
         ))}
       </ul>
     )

@@ -1,26 +1,49 @@
-/*
-// DENEY 2: tek bir görevi gösteren bileşen. Veriyi props ile alır.
-// DENEY 3: olayları üst bileşene bildirir; listeyi kendisi DEĞİŞTİRMEZ.
-// DENEY 3 · ADIM 4–5: props'a onDegistir ve onSil'i ekleyin: ({ todo, onDegistir, onSil })
-export default function TodoOge({ todo }) {
-  // DENEY 2 · ADIM 3: tamamlanmış görevde <li> className'i "oge tamam", değilse "oge" olsun
-  return (
-    <li className="oge">
-      { DENEY 2 · ADIM 2: onay kutusu
-            <input type="checkbox" checked={todo.tamamlandi} aria-label={`${todo.metin}: tamamlandı`} />
-          DENEY 3 · ADIM 4: onChange={() => onDegistir(todo.id)} ekleyin }
-      <span className="metin">{todo.metin}</span>
-      { DENEY 2 · ADIM 2: sil düğmesi
-            <button type="button" className="sil" aria-label={`${todo.metin}: sil`}>Sil</button>
-          DENEY 3 · ADIM 5: onClick={() => onSil(todo.id)} ekleyin }
-    </li>
-  )
-}
+import { useEffect, useRef, useState } from 'react'
 
-// EK GÖREV: çift tıklayınca metin bir <input>'a dönüşsün (useState ile "duzenleniyor").
-//   Enter → kaydet (onGuncelle), Esc → vazgeç, boş bırakılırsa görev silinsin.
-*/
-export default function TodoOge({ todo, onDegistir, onSil }) {
+export default function TodoOge({ todo, onDegistir, onSil, onGuncelle }) {
+  const [duzenleniyor, setDuzenleniyor] = useState(false)
+  const [taslakMetin, setTaslakMetin] = useState(todo.metin)
+  const iptalRef = useRef(false)
+  const inputRef = useRef(null)
+
+  useEffect(() => {
+    setTaslakMetin(todo.metin)
+  }, [todo.metin])
+
+  useEffect(() => {
+    if (!duzenleniyor) return
+    iptalRef.current = false
+    const zamanlayici = setTimeout(() => {
+      inputRef.current?.focus()
+    }, 0)
+    return () => clearTimeout(zamanlayici)
+  }, [duzenleniyor])
+
+  function kaydetVeyaSil() {
+    if (iptalRef.current) {
+      iptalRef.current = false
+      return
+    }
+    const temiz = taslakMetin.trim()
+    if (!temiz) {
+      onSil(todo.id)
+    } else if (temiz !== todo.metin) {
+      onGuncelle?.(todo.id, temiz)
+    }
+    setDuzenleniyor(false)
+  }
+
+  function tusOlayi(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      kaydetVeyaSil()
+    } else if (e.key === 'Escape') {
+      iptalRef.current = true
+      setTaslakMetin(todo.metin)
+      setDuzenleniyor(false)
+    }
+  }
+
   return (
     <li className={todo.tamamlandi ? 'oge tamam' : 'oge'}>
       <input
@@ -29,7 +52,31 @@ export default function TodoOge({ todo, onDegistir, onSil }) {
         onChange={() => onDegistir(todo.id)}
         aria-label={`${todo.metin}: tamamlandı`}
       />
-      <span className="metin">{todo.metin}</span>
+
+      {duzenleniyor ? (
+        <input
+          ref={inputRef}
+          type="text"
+          className="metin duzenle-girdi"
+          value={taslakMetin}
+          onChange={(e) => setTaslakMetin(e.target.value)}
+          onKeyDown={tusOlayi}
+          onBlur={kaydetVeyaSil}
+          aria-label={`${todo.metin}: düzenle`}
+        />
+      ) : (
+        <span
+          className="metin"
+          onDoubleClick={(e) => {
+            e.stopPropagation()
+            setTaslakMetin(todo.metin)
+            setDuzenleniyor(true)
+          }}
+        >
+          {todo.metin}
+        </span>
+      )}
+
       <button
         type="button"
         className="sil"
